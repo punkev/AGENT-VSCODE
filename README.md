@@ -1,88 +1,111 @@
-# Reusable GitHub Copilot SAST Scanner Template
+# GitHub Copilot VS Code SAST Scanner Template
 
-## What This Template Is
+## What This Is
 
-This repository is a reusable, standalone GitHub Copilot template for SOW-level static application security testing. It provides:
+This repository is a reusable GitHub Copilot for VS Code template for SAST-oriented source-code review. It gives Copilot:
 
-- A custom Copilot agent for orchestrating multi-project SAST reviews
-- A reusable prompt file for starting a scan
-- Framework-specific skills for endpoint discovery, data-flow tracing, vulnerability detection, triage, checkpointing, and report generation
-- Portable state and reporting directories that can be copied into a real SOW workspace
+- repository-level instructions
+- a custom SAST scanner agent
+- reusable prompt files
+- framework-specific skills
+- resumable state files
+- a report output directory
 
-## What Problem It Solves
+The template is designed to work with the current default VS Code Copilot discovery paths under `.github/`, so it does not need a `.vscode` folder for Copilot to find the customizations.
 
-Security reviews often start with a folder that contains several separate applications, services, or legacy codebases. This template gives GitHub Copilot a consistent operating model so it can:
+## What Problems It Solves
 
-- Treat the SOW folder as the assessment boundary
-- Discover all direct child source-code projects
-- Exclude template, dependency, generated, and output folders
-- Perform endpoint-first analysis across multiple projects
-- Maintain resumable scan state
-- Produce one combined SOW-level report
+Use this template when you need Copilot to help review:
 
-## How To Copy It Into An SOW Folder
+- one application repo opened directly in VS Code
+- multiple application folders under one workspace root
+- only a selected subset of direct child application folders
 
-Copy this entire template into the root of the target SOW folder so the agent files, skills, state files, and report directory sit beside the customer application folders.
+The scanner is designed to:
 
-The root-level `AGENTS.md` and `README.md` files are instruction and documentation artifacts only. They are not application scan targets and must not be treated as source-code projects.
+- identify the application or applications in scope
+- identify all in-scope endpoints
+- trace endpoints end to end from controller or entry point through services to database or other sinks when applicable
+- detect OWASP Top 10 style issues plus adjacent application-security risks
+- triage every finding as `Confirmed`, `Needs Manual Validation`, or `False Positive`
+- map duplicate occurrences of the same vulnerability pattern
+- include safe validation request templates and payload examples for confirmed web-reachable issues when relevant and authorized
+- provide remediation or countermeasure guidance for confirmed findings
 
-## Expected SOW Folder Layout
-
-After the template is copied into a real engagement folder, the structure should look like this:
+## Default Layout
 
 ```text
-SOW123456/
-├── app-1-source-code/
-├── app-2-source-code/
-├── app-3-source-code/
-├── app-4-source-code/
+.
 ├── .github/
-├── .vscode/
-├── skills/
+│   ├── copilot-instructions.md
+│   ├── agents/
+│   │   └── sast-scanner.agent.md
+│   ├── prompts/
+│   │   ├── run-sast-scan.prompt.md
+│   │   └── run-sast-scan-selected-projects.prompt.md
+│   └── skills/
+│       └── ...
 ├── state/
 ├── reports/
 ├── AGENTS.md
 └── README.md
 ```
 
-## How To Open The SOW Folder In VS Code
+## Recommended Workspace Models
 
-1. Copy this template into the target SOW folder.
-2. Open VS Code.
-3. Use `File -> Open Folder...`.
-4. Open the SOW root folder, not an individual application subfolder.
-5. Start Copilot Chat inside that workspace.
+### Single Application Workspace
 
-## How To Run The Scanner Using The Prompt File
+Open the application repository itself as the workspace root. The scanner can treat the workspace root as the only project when it sees application markers such as:
 
-1. Open the SOW folder in VS Code.
-2. Open Copilot Chat.
-3. Run the reusable prompt from `.vscode/prompts/run-sast-scan.prompt.md`.
-4. The prompt tells the agent to check for a checkpoint, discover direct child projects, analyze endpoints, trace flows, triage findings, and generate one combined report.
+- `pom.xml`
+- `build.gradle`
+- `package.json`
 
-## How To Run The Scanner For Only A Selected Subset Of Projects
+### Multi-Application Workspace
 
-If you want to scan only some of the direct child source-code folders under the SOW root, use:
+Open a parent folder that contains multiple direct child application folders. The scanner can treat each direct child application folder as a candidate project and either:
+
+- scan all of them
+- scan only a selected subset
+
+## How To Use It
+
+1. Copy this template into the root of your scan workspace.
+2. Open that workspace root in VS Code.
+3. Open Copilot Chat.
+4. Switch Copilot Chat to `Agent` mode.
+5. Run the prompt file that matches your scan scope.
+
+## Prompt Files
+
+### Full Scan Prompt
+
+Use:
 
 ```text
-.vscode/prompts/run-sast-scan-selected-projects.prompt.md
+.github/prompts/run-sast-scan.prompt.md
 ```
 
-Use this when you want to scan any subset such as:
+Use this when you want Copilot to:
+
+- scan the workspace root as a single application project, or
+- scan all in-scope direct child application folders
+
+### Selected-Projects Prompt
+
+Use:
+
+```text
+.github/prompts/run-sast-scan-selected-projects.prompt.md
+```
+
+Use this when you want Copilot to scan only a named subset of direct child application folders, such as:
 
 - 1 out of 3 folders
 - 2 out of 5 folders
 - 5 out of 9 folders
 
-The subset-scan workflow should:
-
-- treat the workspace root as the SOW root
-- restrict scope to only the named or attached direct child folders
-- ignore all other sibling project folders
-- avoid blindly reusing a checkpoint from a different scope
-- prefer a scope-specific report name so a subset scan does not overwrite a full-SOW report
-
-Example chat to pair with the subset prompt:
+Example:
 
 ```text
 Run the selected-project SAST scan only for:
@@ -90,34 +113,46 @@ Run the selected-project SAST scan only for:
 - admin-portal
 ```
 
-If you are attaching folders in chat rather than typing names, the attached direct child folders become the intended subset for that run.
+## Custom Agent
 
-## How To Run The Scanner Using The Custom Agent
+The custom agent lives at:
 
-1. Open Copilot Chat in the SOW workspace.
-2. Select `SOW SAST Scanner Agent`.
-3. Ask it to run the SOW scan for the current workspace.
-4. The agent will treat the workspace root as the SOW root and analyze all direct child source-code folders unless excluded.
+```text
+.github/agents/sast-scanner.agent.md
+```
 
-## How Checkpoint / Resume Works
+You can select that agent directly in Copilot Chat, but the easiest workflow is usually:
 
-The scanner is designed to be resumable.
+1. stay in `Agent` mode
+2. run the matching prompt file
+3. provide any scope details in chat
 
-- It checks `state/scan-checkpoint.json` before starting.
-- It resumes from the last incomplete phase when possible.
-- For subset scans, it should only resume when the checkpoint scope matches the selected project list for that run.
-- It records completed and pending projects and files.
-- It updates the checkpoint after every major phase.
-- During larger traversals, it is expected to checkpoint every 10 to 20 files.
-- It records errors and recovery notes in `state/scan-log.md`.
+## Skills
 
-## Where State Files Are Stored
+Framework and workflow skills live under:
 
-All resumable scan state lives under `state/`:
+```text
+.github/skills/
+```
+
+They support:
+
+- endpoint discovery
+- Java Spring and Struts analysis
+- Node.js Express and NestJS analysis
+- data-flow tracing
+- vulnerability detection
+- finding triage
+- checkpoint and resume
+- report generation
+
+## State Files
+
+All resumable state is stored under `state/`:
 
 ```text
 state/scan-checkpoint.json
-state/sow-project-inventory.json
+state/project-inventory.json
 state/endpoint-inventory.json
 state/data-flow-map.json
 state/finding-candidates.json
@@ -125,69 +160,25 @@ state/triaged-findings.json
 state/scan-log.md
 ```
 
-## Where Reports Are Stored
+## Reports
 
-Final reports are written under `reports/` as one combined SOW-level markdown report:
+Reports are written to `reports/`.
+
+Typical outputs:
 
 ```text
 reports/YYYY-MM-DD_sast_scan.md
+reports/YYYY-MM-DD_sast_scan_<scope>.md
 ```
 
-The template includes `reports/.gitkeep` so the report directory exists before the first run, but it does not create a fake report.
+## Excluded Folders
 
-## Supported Languages And Frameworks
-
-The initial template is optimized for:
-
-- Java Spring Boot
-- Java Spring MVC
-- Java Struts 1 and Struts 2
-- Node.js Express
-- Node.js NestJS
-
-## What The Endpoint Coverage Matrix Contains
-
-The scanner builds one combined endpoint coverage matrix across all discovered projects. Each row is expected to include:
-
-- Project
-- Endpoint ID
-- HTTP method
-- Endpoint path
-- Controller or handler file
-- Handler function
-- Authentication check
-- Authorization check
-- Roles or scopes
-- Input sources
-- Service layer
-- Database or sink
-- Vulnerability tests performed
-- Findings linked
-- Evidence or line anchors
-- Coverage status
-
-## How Findings Are Triaged
-
-Each finding candidate is triaged into one of the following:
-
-- `True Positive`
-- `Likely True Positive`
-- `Potential / Needs Manual Review`
-- `Likely False Positive`
-- `False Positive`
-- `Informational`
-
-Triage is based on endpoint reachability, user-controlled input, source-to-sink continuity, validation, sanitization, parameterization, encoding, authentication, authorization, framework protections, and dead-code likelihood.
-
-## What Folders Are Excluded
-
-The scanner excludes management, dependency, build, output, generated, and cache folders, including:
+The scanner excludes these folders unless you explicitly override the scope:
 
 ```text
 .git/
 .github/
 .vscode/
-skills/
 state/
 reports/
 node_modules/
@@ -203,54 +194,62 @@ obj/
 .gradle/
 .mvn/
 __pycache__/
+test/
+tests/
+tst/
+spec/
+specs/
+__tests__/
+__mocks__/
+mocks/
+fixtures/
+script/
+scripts/
+batch/
+batches/
+docs/
+doc/
+examples/
+samples/
+demo/
+demos/
+tools/
+tooling/
 ```
 
-It also ignores root-level template files such as `AGENTS.md` and `README.md` because only direct child folders can be candidate source-code projects.
-
-## How To Reset A Scan
-
-To reset a prior scan, remove or replace the contents of the state files under `state/` and delete any previously generated report under `reports/` if you want a fresh output path. Do this only when you intentionally want to discard prior progress.
-
-## How To Start A Fresh Scan
-
-1. Confirm the SOW workspace root is open in VS Code.
-2. Ensure the `state/` files reflect a fresh or intentionally reset state.
-3. Start Copilot Chat.
-4. Run `.vscode/prompts/run-sast-scan.prompt.md` or invoke the `SOW SAST Scanner Agent`.
-
-For a selected-subset scan, use `.vscode/prompts/run-sast-scan-selected-projects.prompt.md` and name the exact direct child folders you want included.
-
-## Future Usage Example
+It also skips non-web-reachable automation and support file types from agentic analysis unless explicitly requested:
 
 ```text
-1. Create or receive an SOW folder:
-
-   SOW123456/
-   ├── customer-api/
-   ├── admin-portal/
-   ├── legacy-struts-app/
-   └── node-service/
-
-2. Copy this entire template into SOW123456/.
-
-3. Open SOW123456/ in VS Code.
-
-4. Start Copilot Chat.
-
-5. Select the SOW SAST Scanner Agent or run .vscode/prompts/run-sast-scan.prompt.md.
-
-6. The scanner discovers all direct child source-code folders and generates:
-
-   reports/YYYY-MM-DD_sast_scan.md
+*.bat
+*.cmd
+*.ps1
+*.sh
 ```
 
-## Limitations
+## How Resume Works
 
-- This template does not run a scan by itself; it defines the operating model for a later Copilot-assisted scan.
-- Static analysis results depend on the visibility and quality of the available source code and configuration.
-- Runtime-only behavior, environment-specific controls, network segmentation, external identity providers, and deployment-specific protections may require manual review.
-- Incomplete evidence should be preserved as `Needs Manual Review` rather than overstated.
+- Copilot checks `state/scan-checkpoint.json` first.
+- It resumes only when the saved scan scope matches the requested scope.
+- If the scope differs, it should start a fresh scoped scan instead of mixing results.
 
-## Authorized-Use-Only Security Note
+## Safe Use Rules
 
-Use this template only for authorized internal applications, customer-approved review scopes, intentionally vulnerable labs, or approved bug bounty targets. Do not use it to perform unauthorized scanning, exploitation, or testing.
+- This template is for defensive SAST analysis only.
+- Do not use it for unauthorized testing.
+- Do not overstate findings when evidence is incomplete.
+- If evidence is incomplete, mark the item as `Needs Manual Validation`.
+- Safe validation request templates and payload examples are for authorized internal validation only and should stay non-destructive.
+
+## Practical Starting Points
+
+### Single Application Repo
+
+Run the full prompt and tell Copilot to scan the current repository as the only application project.
+
+### Full Multi-Project Workspace Scan
+
+Run the full prompt and let Copilot discover all direct child application folders.
+
+### Selected Subset Scan
+
+Run the selected-project prompt and list the exact direct child folders to include.

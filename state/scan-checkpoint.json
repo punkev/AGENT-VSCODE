@@ -1,22 +1,23 @@
 {
   "scan_id": null,
   "status": "not_started",
-  "sow_root": ".",
+  "workspace_root": ".",
+  "scan_scope_mode": "all_direct_child_projects",
+  "selected_projects": [],
   "last_completed_phase": null,
   "current_phase": "not_started",
-  "source_projects": [],
   "completed_projects": [],
   "pending_projects": [],
   "completed_files": [],
   "pending_files": [],
   "state_files": {
-    "project_inventory": "state/sow-project-inventory.json",
+    "project_inventory": "state/project-inventory.json",
     "endpoint_inventory": "state/endpoint-inventory.json",
     "data_flow_map": "state/data-flow-map.json",
     "finding_candidates": "state/finding-candidates.json",
     "triaged_findings": "state/triaged-findings.json",
     "scan_log": "state/scan-log.md"
   },
-  "final_report_path": null,
+  "report_path": null,
   "last_updated": null
 }

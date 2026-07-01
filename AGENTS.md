@@ -1,62 +1,48 @@
-# Reusable SOW SAST Scanner Template
+# GitHub Copilot VS Code SAST Scanner Template
 
 ## Purpose
 
-This repository is a reusable SAST scanner agent template intended to be copied into the root of an SOW folder before any scan is run. It is designed for GitHub Copilot in VS Code and provides reusable agent instructions, prompts, skills, state files, and report scaffolding for multi-project application security reviews.
+This repository is a reusable GitHub Copilot for VS Code template for defensive SAST analysis. It is meant to be copied into the root of a code review workspace and then used to scan:
 
-## Workspace Boundary
+- one application repository opened as the workspace root
+- multiple application folders under one workspace root
+- a selected subset of direct child application folders
 
-When this template is copied into a real SOW folder, the current workspace root is the SOW boundary. The scanner must treat that workspace root as the authoritative scope for discovery, state, and report generation.
+The Copilot customization assets are intentionally stored in the default VS Code discovery locations under `.github/`:
 
-## Project Discovery Rule
+- `.github/copilot-instructions.md`
+- `.github/agents/`
+- `.github/prompts/`
+- `.github/skills/`
 
-Every direct child folder under the SOW root should be treated as a candidate source-code project unless it is explicitly excluded by the folder exclusion rules in this file or by later scan instructions. The scanner must not assume there is only one application in scope.
+## Workspace Model
 
-Root-level template and instruction files are never scan targets. In particular, the root-level `AGENTS.md` and `README.md` files exist to guide the scanner and the user, not to be analyzed as application source code.
+Treat the current workspace root as the scan boundary.
 
-If a later scan instruction explicitly names or attaches only a subset of direct child source-code folders, the scanner must restrict the scan scope to that subset only and must not scan sibling projects outside the named subset.
+Use one of these scope modes:
 
-## Analysis Mode
+1. `workspace_root_project`
+   Use this when the workspace root itself is the application repository.
+2. `all_direct_child_projects`
+   Use this when the workspace contains multiple application folders and the user wants a full scan.
+3. `selected_direct_child_projects`
+   Use this when the user names or attaches only a subset of direct child application folders.
 
-The agent performs defensive SAST analysis only.
+## Discovery Rules
 
-- Do not modify application source code unless explicitly asked.
-- Do not create or alter findings without evidence.
-- Do not run exploit activity or active security testing unless the user explicitly authorizes it for an approved target.
-
-## Required Analysis Approach
-
-The scanner must follow an endpoint-first methodology.
-
-1. Discover candidate projects under the SOW root.
-2. Detect the technology stack for each included project.
-3. Inventory files relevant to routing, controllers, actions, services, repositories, middleware, guards, and security configuration.
-4. Discover endpoints before attempting vulnerability analysis.
-5. Trace each endpoint into downstream services, data stores, and sensitive sinks.
-6. Map authentication and authorization controls.
-7. Identify source-to-sink vulnerability paths.
-8. Triage each candidate finding conservatively.
-
-## Evidence Rules
-
-The agent must not invent endpoints, vulnerabilities, files, line numbers, data flows, missing controls, or exploitability. Every material conclusion must be grounded in visible repository evidence. If evidence is incomplete, ambiguous, or blocked by missing runtime context, the agent must classify the item as `Needs Manual Review`.
-
-## Output Rules
-
-- Generate one combined SOW-level report.
-- Save resumable scan state under `state/`.
-- Save final reports under `reports/`.
-- Keep project-relative evidence references stable and reproducible.
+- If the workspace root contains recognized application markers such as `pom.xml`, `build.gradle`, or `package.json`, and the user wants a single-project scan, treat the workspace root as the only application project.
+- Otherwise, treat each non-excluded direct child folder under the workspace root as a candidate application project.
+- If the user explicitly names or attaches only some direct child folders, restrict the scan to that subset only.
+- Root-level instruction and documentation files are never scan targets. This includes `AGENTS.md`, `README.md`, and everything under `.github/`.
 
 ## Excluded Folders
 
-The following folders are excluded from root-level candidate project discovery and should also be skipped during recursive analysis unless a later instruction explicitly says otherwise:
+Exclude these folders from candidate project discovery and recursive analysis unless the user explicitly says otherwise:
 
 ```text
 .git/
 .github/
 .vscode/
-skills/
 state/
 reports/
 node_modules/
@@ -72,12 +58,66 @@ obj/
 .gradle/
 .mvn/
 __pycache__/
+test/
+tests/
+tst/
+spec/
+specs/
+__tests__/
+__mocks__/
+mocks/
+fixtures/
+script/
+scripts/
+batch/
+batches/
+docs/
+doc/
+examples/
+samples/
+demo/
+demos/
+tools/
+tooling/
 ```
 
-## State and Reporting Expectations
+Also skip non-web-reachable automation and support file types from agentic analysis unless the user explicitly requests them:
 
-- Maintain resumable scan state in the files under `state/`.
-- Generate the final combined report under `reports/`.
-- Preserve deterministic project ordering when assigning project identifiers so endpoint IDs remain stable across resume operations.
-- Prefer evidence-backed conservatism over speculative conclusions.
-- For subset scans, do not blindly reuse a checkpoint from a different project scope. Either resume only when the checkpoint scope matches the requested subset or start a fresh scoped scan and clearly record the scoped project list in state and reporting.
+```text
+*.bat
+*.cmd
+*.ps1
+*.sh
+```
+
+## Analysis Rules
+
+- Perform defensive SAST analysis only.
+- Identify the application or applications in scope before scanning.
+- Start with endpoint discovery before vulnerability claims.
+- Identify all HTTP endpoints or action entry points in scope.
+- Trace each endpoint end to end from controller or entry point through services to repository, database, or other sink when applicable.
+- Cover OWASP Top 10 style risks plus adjacent application-security issues such as authZ failures, business logic flaws, hardcoded secrets, insecure admin exposure, and dependency risks.
+- Map authentication and authorization controls.
+- Prefer evidence over speculation.
+- Triage every finding as exactly one of:
+  - `Confirmed`
+  - `Needs Manual Validation`
+  - `False Positive`
+- For confirmed findings, capture where the issue was found, where it is duplicated, safe validation request templates and payload examples if relevant, and remediation or countermeasure guidance.
+- If evidence is incomplete, classify the item as `Needs Manual Validation`.
+- Do not modify application source code unless the user explicitly asks.
+- Do not invent endpoints, files, line numbers, sources, sinks, exploitability, or business impact.
+
+## Output Rules
+
+- Save resumable scan state under `state/`.
+- Save reports under `reports/`.
+- Generate one combined report per scan scope.
+- For selected-project scans, prefer a scope-specific report name so a partial scan does not overwrite a full workspace report.
+
+## State Rules
+
+- Always check `state/scan-checkpoint.json` before starting.
+- Resume only when the stored scope matches the requested scope.
+- If the stored scope does not match, start a fresh scoped scan instead of reusing stale state blindly.

@@ -1,3 +1,8 @@
+---
+name: nodejs-analysis
+description: Analyze Express and NestJS applications with endpoint-first source-to-sink tracing and security control mapping.
+---
+
 # Node.js Analysis Skill
 
 ## Purpose

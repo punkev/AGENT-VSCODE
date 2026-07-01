@@ -1,3 +1,8 @@
+---
+name: endpoint-discovery
+description: Discover HTTP endpoints and action entry points across Spring, Struts, Express, and NestJS projects before deeper SAST analysis.
+---
+
 # Endpoint Discovery Skill
 
 ## Purpose
@@ -64,7 +69,7 @@ app.delete
 - Technology detection results
 - Framework configuration files
 - Route, controller, action, and handler source files
-- Existing project identifier from the SOW inventory
+- Existing project identifier from the project inventory
 
 ## Output Record Format
 

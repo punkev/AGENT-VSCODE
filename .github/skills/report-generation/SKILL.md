@@ -1,8 +1,13 @@
+---
+name: report-generation
+description: Generate a combined markdown SAST report for the current scan scope, including projects, endpoint coverage, findings, and triage results.
+---
+
 # Report Generation Skill
 
 ## Purpose
 
-Generate one combined SOW-level markdown report that captures scope, methodology, endpoint coverage, traced flows, findings, triage outcomes, and cross-project observations.
+Generate one combined markdown report for the current scan scope that captures scope, methodology, endpoint coverage, traced flows, findings, triage outcomes, and cross-project observations.
 
 ## Output Path
 
@@ -21,7 +26,7 @@ The report must include:
 
 ## Executive Summary
 
-## SOW Scope
+## Workspace Scope
 
 ## Projects Scanned
 
@@ -39,7 +44,7 @@ The report must include:
 
 ## Vulnerability Findings
 
-## True Positive / False Positive Triage Summary
+## Finding Triage Summary
 
 ## Shared Vulnerability Pattern Mapping
 
@@ -73,14 +78,12 @@ The report must include:
 - total endpoints fully traced
 - total endpoints partially traced
 - total endpoints with findings
-- total endpoints requiring manual review
+- total endpoints requiring manual validation
 - total unauthenticated endpoints
 - total endpoints missing authorization checks
 - total findings
-- true positives
-- likely true positives
-- needs manual review
-- likely false positives
+- confirmed
+- needs manual validation
 - false positives
 - high-risk endpoints
 - shared vulnerable patterns
@@ -89,8 +92,9 @@ The report must include:
 
 ## Reporting Rules
 
-- Generate one combined report for the whole SOW.
+- Generate one combined report for the current scan scope.
 - Link findings back to project IDs, endpoint IDs, files, and line anchors.
 - Preserve triage uncertainty instead of overstating conclusions.
-- Include a clear separation between confirmed findings, likely findings, manual-review items, false positives, and informational observations.
+- Include a clear separation between confirmed findings, needs-manual-validation items, and false positives.
+- For confirmed findings, include the primary location, duplicate locations, safe validation request template where relevant, payload examples when relevant, and remediation or countermeasure guidance.
 - Keep the report readable for both engineers and security reviewers.

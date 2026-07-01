@@ -1,3 +1,8 @@
+---
+name: data-flow-tracing
+description: Trace request-driven data flows from application entry points to sensitive sinks and record incomplete paths conservatively.
+---
+
 # Data Flow Tracing Skill
 
 ## Purpose
@@ -27,7 +32,7 @@ request input
 - Mark incomplete flows as:
 
 ```text
-Needs Manual Review
+Needs Manual Validation
 ```
 
 - Preserve whether the data is:
@@ -68,7 +73,7 @@ unknown
 
 ## Incomplete Flow Handling
 
-Mark a flow as `Needs Manual Review` when:
+Mark a flow as `Needs Manual Validation` when:
 
 - route registration is only partially resolved
 - service wiring is indirect and not fully visible
@@ -104,4 +109,4 @@ The calling scanner should preserve at minimum:
 - Do not invent source-to-sink continuity.
 - Do not claim a sink is reachable from an endpoint without a visible path or a clearly justified partial path.
 - Do not treat generic helper usage as a finding without showing how endpoint data reaches it.
-- Use `Needs Manual Review` instead of overstating uncertain exploitability.
+- Use `Needs Manual Validation` instead of overstating uncertain exploitability.

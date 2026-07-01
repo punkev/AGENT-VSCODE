@@ -1,57 +1,74 @@
-# GitHub Copilot Instructions for SOW SAST Assessments
+# GitHub Copilot SAST Workspace Instructions
 
-This workspace becomes an AppSec SAST assessment workspace after the template is copied into a real SOW folder and opened in VS Code.
+This workspace is configured for defensive source-code security review in VS Code.
 
-## Primary Analysis Priorities
+## Operating Model
 
-Prioritize the following stacks when they are present:
+- Treat the current workspace root as the scan boundary.
+- If the workspace root itself is an application repository, it may be scanned as a single project.
+- Otherwise, treat non-excluded direct child folders as candidate application projects.
+- If the user names or attaches only specific direct child folders, restrict the scan to that subset only.
+
+## Default Priorities
+
+Prioritize:
 
 - Java Spring Boot
 - Java Spring MVC
-- Java Struts
+- Java Struts 1 and Struts 2
 - Node.js Express
 - Node.js NestJS
 
 ## Required Workflow
 
-1. Treat the current workspace root as the SOW root.
-2. Discover all direct child source-code folders unless they match the exclusion list.
-3. Start from endpoint discovery.
-4. Trace each controller, route, or action through the service layer to repository, database, or other sensitive sink.
-5. Map authentication controls.
-6. Map authorization controls.
-7. Identify source-to-sink vulnerability paths.
-8. Triage findings using the required classification values.
-9. Generate a combined markdown report under `reports/`.
-10. Save resumable state under `state/`.
+1. Discover project scope correctly.
+2. Identify the application or applications in scope.
+3. Identify all HTTP endpoints or action entry points.
+4. Trace each endpoint from request input through controller or action, service, repository, and database or other sink when applicable.
+5. Map authentication and authorization controls.
+6. Identify OWASP Top 10 style issues plus adjacent application-security risks such as authZ failures, insecure admin exposure, business logic flaws, secrets, and dependency risks.
+7. Triage every finding as `Confirmed`, `Needs Manual Validation`, or `False Positive`.
+8. Save resumable state under `state/`.
+9. Write reports under `reports/`.
 
-## Triage Values
+## Exclusions
 
-Use only these finding classifications:
+Skip folders that are normally not reachable from the web application and should not be part of endpoint-driven agentic analysis:
 
-- `True Positive`
-- `Likely True Positive`
-- `Potential / Needs Manual Review`
-- `Likely False Positive`
-- `False Positive`
-- `Informational`
+- `test`
+- `tests`
+- `tst`
+- `spec`
+- `specs`
+- `__tests__`
+- `__mocks__`
+- `mocks`
+- `fixtures`
+- `script`
+- `scripts`
+- `batch`
+- `batches`
+- `docs`
+- `doc`
+- `examples`
+- `samples`
+- `demo`
+- `demos`
+- `tools`
+- `tooling`
 
-## Evidence Requirements
+Also skip support automation file types such as `*.bat`, `*.cmd`, `*.ps1`, and `*.sh` unless the user explicitly asks to include them.
 
-- Link every finding to concrete evidence and line anchors.
-- Never invent files, line numbers, endpoints, data flows, controls, or exploitability.
-- When evidence is incomplete, preserve the uncertainty and classify the item conservatively.
+## Evidence Rules
 
-## Analysis Expectations
+- Never invent endpoints, files, line numbers, sources, sinks, controls, or exploitability.
+- Do not claim impact without evidence.
+- If evidence is incomplete, classify the result as `Needs Manual Validation`.
+- For confirmed web-reachable findings, include the primary location, duplicate locations, safe validation request template, and payload examples only when relevant and authorized.
 
-- Start from endpoint discovery rather than keyword-only sink hunting.
-- Trace controller or route to service to repository, database, or sensitive sink.
-- Identify request input sources such as path parameters, query parameters, request body fields, headers, cookies, uploaded files, session values, and JWT claims.
-- Identify authentication, authorization, role, scope, claim, tenancy, and ownership checks.
-- Produce one SOW-level report rather than per-project final reports unless explicitly asked otherwise.
+## Safety Rules
 
-## Safety and Authorization
-
-- Only provide testing guidance for authorized codebases.
-- Do not run live testing or exploit steps unless explicitly requested for an approved target.
-- Keep recommendations focused on defensive analysis, secure design, remediation, and evidence-backed triage.
+- Perform defensive SAST analysis only.
+- Do not modify application source code unless explicitly asked.
+- Do not provide exploitation steps for unauthorized targets.
+- Keep validation request templates and payload examples non-destructive and scoped to authorized internal review.

@@ -1,8 +1,13 @@
+---
+name: checkpoint-resume
+description: Manage resumable scan progress, scope-aware checkpointing, and safe restart behavior for workspace SAST scans.
+---
+
 # Checkpoint and Resume Skill
 
 ## Purpose
 
-Maintain resumable progress for long-running SOW scans so work is not lost and completed phases do not need to be repeated.
+Maintain resumable progress for long-running workspace scans so work is not lost and completed phases do not need to be repeated.
 
 ## State Files
 
@@ -10,7 +15,7 @@ The scanner must maintain:
 
 ```text
 state/scan-checkpoint.json
-state/sow-project-inventory.json
+state/project-inventory.json
 state/endpoint-inventory.json
 state/data-flow-map.json
 state/finding-candidates.json
@@ -61,7 +66,7 @@ completed
 
 - Update `current_phase` when a phase begins.
 - Update `last_completed_phase` only after the phase is finished and related state files are written.
-- Keep `source_projects`, `completed_projects`, and `pending_projects` in sync with the project inventory.
+- Keep `selected_projects`, `completed_projects`, and `pending_projects` in sync with the project inventory.
 - Keep `completed_files` and `pending_files` scoped to real files that were enumerated during the scan.
 - When resuming, trust the stored state unless it is obviously corrupt or explicitly reset by the user.
 

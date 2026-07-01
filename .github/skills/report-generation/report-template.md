@@ -4,9 +4,9 @@
 
 Summarize the engagement at a glance. Include total projects scanned, total endpoints discovered, total findings, highest-risk patterns, and whether the report represents a fresh run or resumed scan.
 
-## SOW Scope
+## Workspace Scope
 
-Describe the workspace root that was treated as the SOW boundary, the discovery approach for direct child projects, and the excluded folder list that was honored during scanning.
+Describe the workspace root that was treated as the scan boundary, whether the run covered the workspace root project, all direct child projects, or a selected subset, and the excluded folder list that was honored during scanning.
 
 ## Projects Scanned
 
@@ -44,7 +44,7 @@ Provide aggregate counts for:
 - fully traced endpoints
 - partially traced endpoints
 - endpoints with findings
-- endpoints requiring manual review
+- endpoints requiring manual validation
 - unauthenticated endpoints
 - endpoints missing authorization checks
 
@@ -77,6 +77,8 @@ For each finding, include:
 - affected project
 - affected endpoint IDs
 - affected files
+- primary location
+- duplicate locations
 - source
 - sink
 - source-to-sink path
@@ -85,18 +87,18 @@ For each finding, include:
 - severity
 - confidence
 - classification
+- safe validation request template when relevant
+- payload examples when relevant
 - remediation guidance
+- countermeasure guidance
 
-## True Positive / False Positive Triage Summary
+## Finding Triage Summary
 
 Summarize counts and rationale for:
 
-- `True Positive`
-- `Likely True Positive`
-- `Potential / Needs Manual Review`
-- `Likely False Positive`
+- `Confirmed`
+- `Needs Manual Validation`
 - `False Positive`
-- `Informational`
 
 ## Shared Vulnerability Pattern Mapping
 
@@ -104,7 +106,7 @@ Describe issues that recur across projects, such as common missing authZ pattern
 
 ## Cross-Project Observations
 
-Capture themes that matter across the SOW, such as framework drift, inconsistent security enforcement, legacy hotspot areas, or repeated evidence gaps that slow confident triage.
+Capture themes that matter across the scanned workspace, such as framework drift, inconsistent security enforcement, legacy hotspot areas, or repeated evidence gaps that slow confident triage.
 
 ## Data Flow Evidence
 
@@ -116,7 +118,7 @@ Record patterns that were reviewed and intentionally downgraded or suppressed, a
 
 ## Manual Validation Checklist
 
-List only authorized, non-destructive follow-up checks that would help confirm `Potential / Needs Manual Review` items. Keep the guidance scoped to approved environments and internal review contexts.
+List only authorized, non-destructive follow-up checks that would help confirm `Needs Manual Validation` items. Keep the guidance scoped to approved environments and internal review contexts.
 
 ## Limitations
 
@@ -134,7 +136,7 @@ Provide prioritized remediation recommendations. Group by high-impact fixes firs
 
 ## Appendix A: Project Inventory
 
-List the final project inventory from `state/sow-project-inventory.json`, including included projects and excluded root-level folders.
+List the final project inventory from `state/project-inventory.json`, including included projects and excluded root-level folders.
 
 ## Appendix B: Endpoint Inventory
 

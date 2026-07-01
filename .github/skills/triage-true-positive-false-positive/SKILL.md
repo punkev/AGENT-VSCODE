@@ -1,4 +1,9 @@
-# True Positive / False Positive Triage Skill
+---
+name: triage-true-positive-false-positive
+description: Triage candidate findings conservatively into confirmed, needs manual validation, or false positive outcomes with remediation and duplicate mapping.
+---
+
+# Finding Triage Skill
 
 ## Purpose
 
@@ -9,12 +14,9 @@ Triage candidate findings consistently and conservatively so final reports disti
 Classify each finding candidate as exactly one of:
 
 ```text
-True Positive
-Likely True Positive
-Potential / Needs Manual Review
-Likely False Positive
+Confirmed
+Needs Manual Validation
 False Positive
-Informational
 ```
 
 ## Required Triage Record
@@ -30,13 +32,18 @@ classification
 affected_project
 affected_endpoint_ids
 affected_files
+primary_location
+duplicate_locations
 source_to_sink_path
 evidence
-why_true_positive
-why_false_positive_or_uncertain
+why_confirmed
+why_needs_manual_validation_or_false_positive
 false_positive_checks_performed
 recommended_fix
 manual_validation_steps
+validation_request_template
+payload_examples
+countermeasure_summary
 ```
 
 ## Required Checks
@@ -81,6 +88,7 @@ dead code likelihood
 6. Check whether deployment or runtime context is still required.
 7. Select the most conservative supported classification that matches the evidence.
 8. Provide remediation and manual validation notes without overstating certainty.
+9. For confirmed web-reachable findings, include safe, non-destructive validation request templates and payload examples only when relevant and authorized.
 
 ## Triage Principles
 
@@ -88,4 +96,4 @@ dead code likelihood
 - Missing runtime context should lower certainty, not increase it.
 - Framework protections count only when they clearly apply to the traced path.
 - Test, mock, demo, or generated-only patterns should not be treated as exploitable production findings.
-- Informational issues can still matter for security posture and should be clearly labeled as such.
+- Duplicate occurrences should be mapped back to the primary confirmed finding rather than reported as unrelated issues.

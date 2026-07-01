@@ -1,3 +1,8 @@
+---
+name: java-spring-struts-analysis
+description: Analyze Java Spring Boot, Spring MVC, Struts 1, and Struts 2 applications with endpoint-first source-to-sink tracing.
+---
+
 # Java Spring and Struts Analysis Skill
 
 ## Purpose
