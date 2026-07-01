@@ -14,6 +14,8 @@ Every direct child folder under the SOW root should be treated as a candidate so
 
 Root-level template and instruction files are never scan targets. In particular, the root-level `AGENTS.md` and `README.md` files exist to guide the scanner and the user, not to be analyzed as application source code.
 
+If a later scan instruction explicitly names or attaches only a subset of direct child source-code folders, the scanner must restrict the scan scope to that subset only and must not scan sibling projects outside the named subset.
+
 ## Analysis Mode
 
 The agent performs defensive SAST analysis only.
@@ -78,3 +80,4 @@ __pycache__/
 - Generate the final combined report under `reports/`.
 - Preserve deterministic project ordering when assigning project identifiers so endpoint IDs remain stable across resume operations.
 - Prefer evidence-backed conservatism over speculative conclusions.
+- For subset scans, do not blindly reuse a checkpoint from a different project scope. Either resume only when the checkpoint scope matches the requested subset or start a fresh scoped scan and clearly record the scoped project list in state and reporting.

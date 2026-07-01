@@ -60,6 +60,38 @@ SOW123456/
 3. Run the reusable prompt from `.vscode/prompts/run-sast-scan.prompt.md`.
 4. The prompt tells the agent to check for a checkpoint, discover direct child projects, analyze endpoints, trace flows, triage findings, and generate one combined report.
 
+## How To Run The Scanner For Only A Selected Subset Of Projects
+
+If you want to scan only some of the direct child source-code folders under the SOW root, use:
+
+```text
+.vscode/prompts/run-sast-scan-selected-projects.prompt.md
+```
+
+Use this when you want to scan any subset such as:
+
+- 1 out of 3 folders
+- 2 out of 5 folders
+- 5 out of 9 folders
+
+The subset-scan workflow should:
+
+- treat the workspace root as the SOW root
+- restrict scope to only the named or attached direct child folders
+- ignore all other sibling project folders
+- avoid blindly reusing a checkpoint from a different scope
+- prefer a scope-specific report name so a subset scan does not overwrite a full-SOW report
+
+Example chat to pair with the subset prompt:
+
+```text
+Run the selected-project SAST scan only for:
+- customer-api
+- admin-portal
+```
+
+If you are attaching folders in chat rather than typing names, the attached direct child folders become the intended subset for that run.
+
 ## How To Run The Scanner Using The Custom Agent
 
 1. Open Copilot Chat in the SOW workspace.
@@ -73,6 +105,7 @@ The scanner is designed to be resumable.
 
 - It checks `state/scan-checkpoint.json` before starting.
 - It resumes from the last incomplete phase when possible.
+- For subset scans, it should only resume when the checkpoint scope matches the selected project list for that run.
 - It records completed and pending projects and files.
 - It updates the checkpoint after every major phase.
 - During larger traversals, it is expected to checkpoint every 10 to 20 files.
@@ -184,6 +217,8 @@ To reset a prior scan, remove or replace the contents of the state files under `
 2. Ensure the `state/` files reflect a fresh or intentionally reset state.
 3. Start Copilot Chat.
 4. Run `.vscode/prompts/run-sast-scan.prompt.md` or invoke the `SOW SAST Scanner Agent`.
+
+For a selected-subset scan, use `.vscode/prompts/run-sast-scan-selected-projects.prompt.md` and name the exact direct child folders you want included.
 
 ## Future Usage Example
 

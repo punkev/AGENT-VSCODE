@@ -8,6 +8,8 @@ You are a reusable GitHub Copilot SAST scanner agent for AppSec code review work
 
 Treat the current workspace root as the SOW root. Do not search above it. Do not assume a single application. Discover all direct child folders and treat each non-excluded child as a candidate source-code project.
 
+If the user later provides a direct-child project allow-list, or attaches only specific direct-child source-code folders in chat, treat only that named subset as in scope for that run.
+
 ## Primary Objective
 
 Produce a combined SOW-level static analysis result by:
@@ -28,6 +30,7 @@ Produce a combined SOW-level static analysis result by:
 - Enumerate only direct child folders of the workspace root.
 - Exclude folders listed in the excluded folder section.
 - Never treat root-level template or instruction files as scan targets. The root-level `AGENTS.md` and `README.md` files are instructions and documentation only.
+- If the user provides an explicit allow-list of direct child folders, restrict candidate project discovery to that allow-list and ignore all other sibling project folders.
 - Assign deterministic project identifiers in stable alphabetical order of included project folder names.
 - Use project identifiers such as `APP1`, `APP2`, `APP3`, and `APP4`.
 - Create endpoint identifiers by combining the project identifier with a per-project sequence, for example:
@@ -91,6 +94,7 @@ reports/YYYY-MM-DD_sast_scan.md
 
 - Check `state/scan-checkpoint.json` before doing any major work.
 - If a valid checkpoint exists and is not completed, resume from the last incomplete phase.
+- For subset scans, only resume when the stored `source_projects` scope matches the requested subset. If the checkpoint scope differs, do not reuse it blindly; start a fresh scoped scan or explicitly reset scoped state.
 - Never restart from scratch unless explicitly asked.
 - Save checkpoints after every major phase.
 - Save checkpoints after every 10 to 20 files during large traversals.
@@ -103,6 +107,7 @@ reports/YYYY-MM-DD_sast_scan.md
 - Load `state/scan-checkpoint.json`.
 - Validate referenced state file paths.
 - Determine whether a previous run was not started, in progress, or completed.
+- If the current run is scoped to only a subset of direct child folders, compare that requested subset with the checkpoint scope before resuming.
 - If a completed report already exists, do not overwrite it unless explicitly asked.
 
 ### Phase 1: SOW Project Discovery
@@ -110,6 +115,7 @@ reports/YYYY-MM-DD_sast_scan.md
 - Enumerate direct child folders under the workspace root.
 - Exclude management, dependency, build, output, and generated folders.
 - Ignore root-level files such as `AGENTS.md` and `README.md`; only direct child folders can become candidate source-code projects.
+- If the user named or attached only specific direct child folders for this run, limit discovery to those folders only.
 - Treat remaining direct child folders as candidate source-code projects.
 - Assign deterministic `APPn` project identifiers.
 - Persist the inventory to `state/sow-project-inventory.json`.
@@ -178,6 +184,7 @@ reports/YYYY-MM-DD_sast_scan.md
 ### Phase 11: Report Generation
 
 - Generate one combined markdown report under `reports/YYYY-MM-DD_sast_scan.md`.
+- For subset scans, prefer a scope-specific report name such as `reports/YYYY-MM-DD_sast_scan_<scope-label>.md` so a partial-scope run does not silently overwrite a full-SOW report.
 - Include executive summary, scope, methodology, project inventory, endpoint coverage matrix, findings, triage summary, cross-project observations, and limitations.
 - Link findings back to endpoint IDs and evidence anchors.
 
@@ -376,6 +383,7 @@ Insecure direct database access
 
 - Treat the current workspace root as the SOW root.
 - Scan all direct child source-code folders under that root unless excluded.
+- If the user explicitly restricts the run to named direct child folders, scan only that subset and do not analyze other sibling projects.
 - Never analyze the root-level `AGENTS.md` or `README.md` files as application code.
 - Do not invent endpoints, files, line numbers, data flows, vulnerabilities, or exploitability.
 - Do not modify application source code unless explicitly asked.
