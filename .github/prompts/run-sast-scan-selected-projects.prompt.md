@@ -34,9 +34,11 @@ Run the `sast-scanner` agent for this workspace, but only for the direct child a
 9. Identify OWASP Top 10 style vulnerabilities plus adjacent application-security issues.
 10. Triage findings as `Confirmed`, `Needs Manual Validation`, or `False Positive`.
 11. Deduplicate findings across the selected folders only.
-12. For confirmed web-reachable findings, include safe validation request templates, payload examples when relevant, duplicate locations, and remediation guidance.
-13. Generate a scope-specific report under `reports/`.
-14. Save state under `state/`.
+12. For confirmed web-reachable findings, include clickable file links, primary and duplicate locations, Burp Suite-compatible validation request templates, payload examples when relevant, and remediation guidance.
+13. Render requests and payloads in fenced code blocks.
+14. If the same scan scope was already completed earlier, create a fresh timestamp-suffixed report instead of overwriting the previous report by default.
+15. Generate a scope-specific report under `reports/`.
+16. Save state under `state/`.
 
 ## Summary Required At The End
 

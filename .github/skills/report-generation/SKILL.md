@@ -17,6 +17,13 @@ The final report must be written to:
 reports/YYYY-MM-DD_sast_scan.md
 ```
 
+If a report for the same scope already exists from a completed prior run, prefer a new timestamp-suffixed path such as:
+
+```text
+reports/YYYY-MM-DD_HHMM_sast_scan.md
+reports/YYYY-MM-DD_HHMM_sast_scan_<scope-label>.md
+```
+
 ## Required Report Sections
 
 The report must include:
@@ -94,7 +101,11 @@ The report must include:
 
 - Generate one combined report for the current scan scope.
 - Link findings back to project IDs, endpoint IDs, files, and line anchors.
+- Emit file references as clickable markdown links using absolute filesystem paths and line anchors.
 - Preserve triage uncertainty instead of overstating conclusions.
 - Include a clear separation between confirmed findings, needs-manual-validation items, and false positives.
-- For confirmed findings, include the primary location, duplicate locations, safe validation request template where relevant, payload examples when relevant, and remediation or countermeasure guidance.
+- For confirmed findings, include the primary location first, then duplicate locations immediately after it.
+- For confirmed findings, include a Burp Suite-compatible validation request template where relevant, payload examples when relevant, and remediation or countermeasure guidance.
+- Render request templates, headers, parameters, and payload examples in fenced code blocks.
+- Populate URLs, headers, parameters, and values from code evidence where possible and use explicit placeholders for unknown runtime values instead of guessing.
 - Keep the report readable for both engineers and security reviewers.

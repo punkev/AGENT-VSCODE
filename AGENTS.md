@@ -109,15 +109,30 @@ Also skip non-web-reachable automation and support file types from agentic analy
 - Do not modify application source code unless the user explicitly asks.
 - Do not invent endpoints, files, line numbers, sources, sinks, exploitability, or business impact.
 
+## Reporting Requirements
+
+- Wherever the report references a file and line number, use a clickable markdown file link that opens the file directly.
+- Use absolute filesystem paths with line anchors when generating links so the report can be navigated from VS Code.
+- For each confirmed finding, present the primary vulnerable location first, then list duplicate or repeated occurrences on the next line or next bullet immediately after it.
+- Evidence sections should be concrete and structured, not vague summaries.
+- When a vulnerability can be validated with an HTTP request, include:
+  - a Burp Suite-compatible HTTP request template
+  - payload examples when relevant
+  - the most accurate URL, headers, parameters, and values visible from code or configuration
+- If some request values cannot be derived from code, mark them clearly with placeholders such as `<unknown-from-code>` instead of inventing them.
+- Render requests, payloads, and similar validation artifacts in fenced code blocks so they are visually distinct from the rest of the report.
+
 ## Output Rules
 
 - Save resumable scan state under `state/`.
 - Save reports under `reports/`.
 - Generate one combined report per scan scope.
 - For selected-project scans, prefer a scope-specific report name so a partial scan does not overwrite a full workspace report.
+- If the user reruns the same scan scope after a completed scan, start a fresh scan and write a new timestamp-suffixed report instead of overwriting the prior report by default.
 
 ## State Rules
 
 - Always check `state/scan-checkpoint.json` before starting.
-- Resume only when the stored scope matches the requested scope.
+- Resume only when the stored scope matches the requested scope and the prior scan is incomplete.
+- If the stored scope matches and the prior scan is already completed, treat a new prompt run as a fresh rerun of that scope unless the user explicitly asks to only review the existing report.
 - If the stored scope does not match, start a fresh scoped scan instead of reusing stale state blindly.

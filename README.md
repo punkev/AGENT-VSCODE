@@ -31,6 +31,8 @@ The scanner is designed to:
 - map duplicate occurrences of the same vulnerability pattern
 - include safe validation request templates and payload examples for confirmed web-reachable issues when relevant and authorized
 - provide remediation or countermeasure guidance for confirmed findings
+- include clickable file links in the report wherever file and line references are shown
+- render request and payload evidence in fenced code blocks for readability
 
 ## Default Layout
 
@@ -169,7 +171,20 @@ Typical outputs:
 ```text
 reports/YYYY-MM-DD_sast_scan.md
 reports/YYYY-MM-DD_sast_scan_<scope>.md
+reports/YYYY-MM-DD_HHMM_sast_scan.md
+reports/YYYY-MM-DD_HHMM_sast_scan_<scope>.md
 ```
+
+## Report Evidence Format
+
+The scanner should generate evidence in a way that is easy to review and reproduce:
+
+- file references should be clickable markdown links
+- primary vulnerable location should be shown first
+- duplicate locations should be listed immediately after the primary location
+- Burp Suite-compatible HTTP request templates should be included for confirmed web-reachable issues when relevant
+- payload examples should be placed in fenced code blocks
+- if runtime values are unknown from code, the report should use explicit placeholders rather than guessing
 
 ## Excluded Folders
 
@@ -229,7 +244,9 @@ It also skips non-web-reachable automation and support file types from agentic a
 ## How Resume Works
 
 - Copilot checks `state/scan-checkpoint.json` first.
-- It resumes only when the saved scan scope matches the requested scope.
+- It resumes only when the saved scan scope matches the requested scope and the prior scan is incomplete.
+- If the saved scan is already completed and you run the prompt again for the same scope, it should start a fresh rerun instead of trying to resume the completed run.
+- For reruns, it should prefer a new timestamp-suffixed report path instead of overwriting the previous completed report by default.
 - If the scope differs, it should start a fresh scoped scan instead of mixing results.
 
 ## Safe Use Rules

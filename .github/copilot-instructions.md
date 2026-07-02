@@ -65,6 +65,9 @@ Also skip support automation file types such as `*.bat`, `*.cmd`, `*.ps1`, and `
 - Do not claim impact without evidence.
 - If evidence is incomplete, classify the result as `Needs Manual Validation`.
 - For confirmed web-reachable findings, include the primary location, duplicate locations, safe validation request template, and payload examples only when relevant and authorized.
+- Use clickable markdown file links wherever the report references files and line numbers.
+- Use fenced code blocks for HTTP requests, headers, payloads, and other validation artifacts.
+- Populate URLs, headers, parameters, and values from repository evidence where possible; otherwise use explicit placeholders instead of guessing.
 
 ## Safety Rules
 

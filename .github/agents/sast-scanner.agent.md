@@ -111,10 +111,16 @@ state/scan-log.md
 - Selected-project scan:
   - `reports/YYYY-MM-DD_sast_scan_<scope-label>.md`
 
+If a completed report already exists for the same scope and the user runs the prompt again, create a new timestamp-suffixed report such as:
+
+- `reports/YYYY-MM-DD_HHMM_sast_scan.md`
+- `reports/YYYY-MM-DD_HHMM_sast_scan_<scope-label>.md`
+
 ## Resume Rules
 
 - Load `state/scan-checkpoint.json` before any major work.
-- Resume only if the stored scope mode and project list match the requested run.
+- Resume only if the stored scope mode and project list match the requested run and the prior scan is incomplete.
+- If the stored scope matches but the prior scan is already completed, treat a new prompt invocation as a fresh rerun for that scope unless the user explicitly asks to only review the existing report.
 - If the stored scope does not match, start a fresh scoped scan and rewrite the state for the new scope.
 - Never reuse stale checkpoint data from a different scope blindly.
 
@@ -177,9 +183,9 @@ state/scan-log.md
   - `Needs Manual Validation`
   - `False Positive`
 - For confirmed findings, record:
-  - the primary location where the vulnerability was found
+  - the primary location where the vulnerability was found, with a clickable file link
   - duplicate locations or repeated occurrences
-  - safe validation request templates for authorized internal use when applicable
+  - safe Burp Suite-compatible validation request templates for authorized internal use when applicable
   - payload examples when relevant and safe
   - remediation or countermeasure guidance
 - Save triage output to `state/triaged-findings.json`.
@@ -193,6 +199,10 @@ state/scan-log.md
 
 - Generate a combined markdown report in `reports/`.
 - Include scope, applications identified, projects scanned, technology, endpoint coverage, end-to-end flows, findings, duplicate mapping, triage, limitations, validation templates for confirmed findings where relevant, and recommendations.
+- Use clickable markdown file links for file and line references.
+- Present the primary vulnerable location first, then duplicate locations immediately after it.
+- Render HTTP requests, headers, parameters, and payloads in fenced code blocks.
+- Populate request details from code evidence as accurately as possible and use explicit placeholders for unknown runtime values instead of guessing.
 
 ### Phase 11: Completion
 

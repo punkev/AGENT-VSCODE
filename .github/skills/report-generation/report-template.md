@@ -77,8 +77,8 @@ For each finding, include:
 - affected project
 - affected endpoint IDs
 - affected files
-- primary location
-- duplicate locations
+- primary location as a clickable file link
+- duplicate locations as clickable file links listed immediately after the primary location
 - source
 - sink
 - source-to-sink path
@@ -87,10 +87,33 @@ For each finding, include:
 - severity
 - confidence
 - classification
-- safe validation request template when relevant
+- safe Burp Suite-compatible validation request template when relevant
 - payload examples when relevant
 - remediation guidance
 - countermeasure guidance
+
+For file references, use clickable markdown links with absolute filesystem paths and line anchors, for example:
+
+```md
+[UserController.java](C:/path/to/project/src/main/java/com/example/UserController.java#L128)
+```
+
+Place evidence artifacts in fenced code blocks so they are visually distinct from the rest of the report. For example:
+
+```http
+POST /api/example HTTP/1.1
+Host: example.internal
+Authorization: Bearer <token-from-session>
+Content-Type: application/json
+
+{"id":"<value-from-code-or-placeholder>"}
+```
+
+```text
+' OR '1'='1
+../../../../etc/passwd
+{{7*7}}
+```
 
 ## Finding Triage Summary
 

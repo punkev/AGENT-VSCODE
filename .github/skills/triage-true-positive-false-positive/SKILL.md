@@ -36,6 +36,7 @@ primary_location
 duplicate_locations
 source_to_sink_path
 evidence
+evidence_file_links
 why_confirmed
 why_needs_manual_validation_or_false_positive
 false_positive_checks_performed
@@ -88,7 +89,8 @@ dead code likelihood
 6. Check whether deployment or runtime context is still required.
 7. Select the most conservative supported classification that matches the evidence.
 8. Provide remediation and manual validation notes without overstating certainty.
-9. For confirmed web-reachable findings, include safe, non-destructive validation request templates and payload examples only when relevant and authorized.
+9. For confirmed web-reachable findings, include safe, non-destructive Burp Suite-compatible validation request templates and payload examples only when relevant and authorized.
+10. Ensure file and line references in the final report are emitted as clickable markdown links.
 
 ## Triage Principles
 
